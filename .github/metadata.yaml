@@ -1,0 +1,11 @@
+description: "The Coproduct n-ary coproduct type for typed sum values in Swift. Source-only — guarded `#if hasFeature(VariadicEnum)`."
+topics:
+  - primitives
+  - coproduct
+  - parameter-packs
+  - data-structures
+  - type-safety
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
