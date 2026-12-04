@@ -31,6 +31,10 @@
             public let access: DeclModifierSyntax?
             public let cases: [Case]
             public let generic: TokenSyntax?
+
+            @available(*, deprecated, renamed: "generic")
+            public var genericParameter: TokenSyntax? { generic }
+
             public let isCopyableSuppressed: Bool
 
             public init(_ declaration: EnumDeclSyntax) {
@@ -59,6 +63,23 @@
                 self.isCopyableSuppressed = isCopyableSuppressed
             }
 
+            @available(*, deprecated, renamed: "init(whole:access:cases:generic:isCopyableSuppressed:)")
+            public init(
+                whole: TypeSyntax,
+                access: DeclModifierSyntax?,
+                cases: [EnumCaseElementSyntax],
+                genericParameter: TokenSyntax?,
+                isCopyableSuppressed: Bool = false
+            ) {
+                self.init(
+                    whole: whole,
+                    access: access,
+                    cases: cases,
+                    generic: genericParameter,
+                    isCopyableSuppressed: isCopyableSuppressed
+                )
+            }
+
             private init(
                 declaration: EnumDeclSyntax?,
                 whole: TypeSyntax,
@@ -77,7 +98,7 @@
         }
     }
 
-    extension Coproduct.Analysis {
+    extension Coproduct.Analysis.Case {
         public struct Condition {
             public let expression: ExprSyntax
             public let holds: Bool
@@ -87,9 +108,7 @@
                 self.holds = holds
             }
         }
-    }
 
-    extension Coproduct.Analysis.Case {
         public var condition: String? {
             conditions.isEmpty
                 ? nil
@@ -143,6 +162,11 @@
             }.joined(separator: ", ")
         }
 
+        @available(*, deprecated, renamed: "arguments(_:)")
+        public func constructorArguments(_ values: [String]) -> String {
+            arguments(values)
+        }
+
         public func expression(_ values: [String]) -> String {
             switch values.count {
             case 0: return "()"
@@ -154,6 +178,11 @@
                 }
                 return "(\(elements.joined(separator: ", ")))"
             }
+        }
+
+        @available(*, deprecated, renamed: "expression(_:)")
+        public func payloadExpression(_ values: [String]) -> String {
+            expression(values)
         }
 
         private static func payload(
@@ -206,14 +235,14 @@
 
         private static func cases(
             in members: MemberBlockItemListSyntax,
-            under conditions: [Condition]
+            under conditions: [Case.Condition]
         ) -> [Case] {
             members.flatMap { member -> [Case] in
                 if let declaration = member.decl.as(EnumCaseDeclSyntax.self) {
                     return declaration.elements.map { Case($0, conditions: conditions) }
                 }
                 guard let configuration = member.decl.as(IfConfigDeclSyntax.self) else { return [] }
-                var excluded: [Condition] = []
+                var excluded: [Case.Condition] = []
                 return configuration.clauses.flatMap { clause -> [Case] in
                     var clauseConditions = conditions + excluded
                     if let expression = clause.condition {
