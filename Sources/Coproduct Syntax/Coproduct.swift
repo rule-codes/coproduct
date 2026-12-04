@@ -1,1 +1,3 @@
-public enum Coproduct {}
+#if Syntax
+    public enum Coproduct {}
+#endif

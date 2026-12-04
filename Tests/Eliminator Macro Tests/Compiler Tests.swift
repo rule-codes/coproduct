@@ -1,4 +1,4 @@
-#if os(macOS)
+#if os(macOS) && Syntax
     import Foundation
     import Testing
 

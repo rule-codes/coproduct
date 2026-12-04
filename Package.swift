@@ -15,7 +15,13 @@ let package = Package(
     products: [
         .library(name: "Coproduct", targets: ["Coproduct"]),
         .library(name: "Coproduct Syntax", targets: ["Coproduct Syntax"]),
-        .library(name: "Eliminator Macro", targets: ["Eliminator Macro"]),
+        .library(name: "Coproduct Eliminator", targets: ["Eliminator Macro"]),
+    ],
+    traits: [
+        .trait(
+            name: "Syntax",
+            description: "Coproduct Syntax and the Eliminator macro, which take swift-syntax and algebra"
+        )
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/algebra", branch: "main"),

@@ -1,1 +1,3 @@
-public enum Eliminator {}
+#if Syntax
+    enum Eliminator {}
+#endif
