@@ -63,13 +63,23 @@
                 self.isCopyableSuppressed = isCopyableSuppressed
             }
 
+            @available(*, deprecated, renamed: "init(whole:access:cases:generic:)")
+            public init(
+                whole: TypeSyntax,
+                access: DeclModifierSyntax?,
+                cases: [EnumCaseElementSyntax],
+                genericParameter: TokenSyntax?
+            ) {
+                self.init(whole: whole, access: access, cases: cases, generic: genericParameter)
+            }
+
             @available(*, deprecated, renamed: "init(whole:access:cases:generic:isCopyableSuppressed:)")
             public init(
                 whole: TypeSyntax,
                 access: DeclModifierSyntax?,
                 cases: [EnumCaseElementSyntax],
                 genericParameter: TokenSyntax?,
-                isCopyableSuppressed: Bool = false
+                isCopyableSuppressed: Bool
             ) {
                 self.init(
                     whole: whole,
