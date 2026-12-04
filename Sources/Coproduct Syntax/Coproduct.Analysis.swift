@@ -148,6 +148,7 @@ extension Coproduct.Analysis.Case {
         switch values.count {
         case 0: return "()"
         case 1: return values[0]
+
         default:
             let elements = values.enumerated().map { offset, value in
                 tupleLabel(at: offset).map { "\($0.text): \(value)" } ?? value
@@ -164,8 +165,10 @@ extension Coproduct.Analysis.Case {
             return TypeSyntax(
                 IdentifierTypeSyntax(name: .identifier("Void"))
             )
+
         case 1:
             return parameters[0].type
+
         default:
             let elements = parameters.enumerated().map { offset, parameter in
                 let label = tupleLabel(of: parameter)
@@ -271,8 +274,10 @@ extension Coproduct.Analysis {
             switch modifier.name.tokenKind {
             case .keyword(.public), .keyword(.package), .keyword(.fileprivate):
                 return modifier
+
             case .keyword(.private):
                 return DeclModifierSyntax(name: .keyword(.fileprivate))
+
             default:
                 continue
             }
