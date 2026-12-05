@@ -2,7 +2,7 @@
     import Coproduct_Syntax
     import SwiftSyntax
     import SwiftSyntaxBuilder
-    import Type_Algebra_Syntax
+    import Algebra_Shape_Macro_Support
 
     extension Eliminator {
         enum Derivation {}
@@ -50,33 +50,33 @@
             consuming: Bool,
             asynchronous: Bool,
             throwing: Bool
-        ) throws(Type.Failure) -> [DeclSyntax] {
+        ) throws(Algebra.Shape.Failure) -> [DeclSyntax] {
             do {
                 guard analysis.cases.allSatisfy({ $0.conditions.isEmpty }) else {
-                    throw Type.Failure("@Eliminator cannot derive handlers for a case inside #if")
+                    throw Algebra.Shape.Failure("@Eliminator cannot derive handlers for a case inside #if")
                 }
-                let result = Type.Expression.variable(.init("Result"))
+                let result = Algebra.Shape.Expression.variable(.init("Result"))
                 let alternatives = try analysis.algebra
                 guard case .product(let arrows) = alternatives.eliminator(returning: result) else {
-                    throw Type.Failure("elimination must produce a product of handlers")
+                    throw Algebra.Shape.Failure("elimination must produce a product of handlers")
                 }
                 let convention = consuming ? "consuming" : "borrowing"
                 let effects = (asynchronous ? " async" : "") + (throwing ? " throws" : "")
                 let prefix = (throwing ? "try " : "") + (asynchronous ? "await " : "")
                 let access = analysis.access.map { "\($0.name.text) " } ?? ""
-                let interpreter = Type.Syntax.Interpretation(
+                let interpreter = Algebra.Shape.Syntax.Interpretation(
                     atoms: Dictionary(
                         analysis.cases.map {
-                            (Type.Atom($0.payload.trimmedDescription, scope: ["Swift"]), $0.payload)
+                            (Algebra.Shape.Atom($0.payload.trimmedDescription, scope: ["Swift"]), $0.payload)
                         },
                         uniquingKeysWith: { first, _ in first }
                     ),
                     variables: [.init("Result"): TypeSyntax(stringLiteral: "Result")]
                 )
-                var fields: [Type.Syntax.Record.Field] = []
+                var fields: [Algebra.Shape.Syntax.Record.Field] = []
                 for (index, arrow) in arrows.enumerated() {
                     guard case .exponential(let domain, let codomain) = arrow else {
-                        throw Type.Failure("expected handler arrow")
+                        throw Algebra.Shape.Failure("expected handler arrow")
                     }
                     let item = analysis.cases[index]
                     let output = try interpreter.type(codomain).trimmedDescription
@@ -92,7 +92,7 @@
                         )
                     )
                 }
-                let record = try Type.Syntax.Record(fields)
+                let record = try Algebra.Shape.Syntax.Record(fields)
                 let stored = record.declarations(access: access).joined(separator: "\n")
                 let initializer = try record.initializer(access: access)
                 let branches = record.fields.enumerated().map { index, field in
@@ -118,7 +118,7 @@
                     """
                 ]
             } catch {
-                throw Type.Failure(String(describing: error))
+                throw Algebra.Shape.Failure(String(describing: error))
             }
         }
     }

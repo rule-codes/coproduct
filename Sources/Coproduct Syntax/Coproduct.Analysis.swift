@@ -1,6 +1,6 @@
 #if Syntax
     public import SwiftSyntax
-    public import Type_Algebra_Syntax
+    public import Algebra_Shape_Macro_Support
 
     extension Coproduct {
         public struct Analysis {
@@ -133,7 +133,7 @@
 
         public func references(_ parameter: TokenSyntax) -> Bool {
             parameters.contains { parameterDeclaration in
-                Type.Syntax.Expression.references(
+                Algebra.Shape.Syntax.Expression.references(
                     in: parameterDeclaration.type,
                     parameters: [parameter.text]
                 ).contains(parameter.text)
@@ -265,16 +265,16 @@
             }
         }
 
-        public var algebra: Type.Record {
+        public var algebra: Algebra.Shape.Record {
             get throws(Type.Failure) {
                 do {
-                    return try Type.Record(
+                    return try Algebra.Shape.Record(
                         cases.map {
-                            .init($0.name.text, Type.Syntax.Expression($0.payload, parameters: []).algebra)
+                            .init($0.name.text, Algebra.Shape.Syntax.Expression($0.payload, parameters: []).algebra)
                         }
                     )
                 } catch {
-                    throw Type.Failure(String(describing: error))
+                    throw Algebra.Shape.Failure(String(describing: error))
                 }
             }
         }
