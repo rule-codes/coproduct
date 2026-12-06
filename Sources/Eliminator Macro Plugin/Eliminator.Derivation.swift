@@ -29,7 +29,7 @@
             asynchronous: Bool = false,
             throwing: Bool = false
         ) -> [DeclSyntax] {
-            do throws(Type.Failure) {
+            do throws(Algebra.Shape.Failure) {
                 return try derive(
                     analysis,
                     consuming: consuming,

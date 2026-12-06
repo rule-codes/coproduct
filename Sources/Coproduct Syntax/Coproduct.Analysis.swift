@@ -266,7 +266,7 @@
         }
 
         public var algebra: Algebra.Shape.Record {
-            get throws(Type.Failure) {
+            get throws(Algebra.Shape.Failure) {
                 do {
                     return try Algebra.Shape.Record(
                         cases.map {
