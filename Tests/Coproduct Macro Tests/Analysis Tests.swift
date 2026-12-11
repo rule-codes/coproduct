@@ -78,3 +78,48 @@
         #expect(analysis.cases[2].conditional("x") == "#if (canImport(SwiftUI)) && (DEBUG)\nx\n#endif")
     }
 #endif
+
+#if Syntax
+    @Suite
+    struct `Analysis Tests` {
+        private static func analysis(_ source: String) throws -> Coproduct.Analysis {
+            let parsed = Parser.parse(source: source)
+            return Coproduct.Analysis(try #require(parsed.statements.first?.item.as(EnumDeclSyntax.self)))
+        }
+
+        @Test
+        func `a generic parameter is reported only for one parameter without a constraint, attribute or where clause`() throws {
+            #expect(try Self.analysis("enum Choice<Value> { case a }").generic?.text == "Value")
+            #expect(try Self.analysis("enum Choice { case a }").generic == nil)
+            #expect(try Self.analysis("enum Choice<A, B> { case a }").generic == nil)
+            #expect(try Self.analysis("enum Choice<Value: Hashable> { case a }").generic == nil)
+            #expect(try Self.analysis("enum Choice<Value> where Value: Hashable { case a }").generic == nil)
+            #expect(try Self.analysis("enum Choice<each Value> { case a }").generic == nil)
+            #expect(try Self.analysis("enum Choice<@Marked Value> { case a }").generic == nil)
+        }
+
+        @Test
+        func `a direct reference is only a single payload that is the bare parameter`() throws {
+            let analysis = try Self.analysis(
+                "enum Choice<Value> { case bare(Value); case list([Value]); case pair(Value, Value); case nested(Value.Element) }"
+            )
+            let parameter = try #require(analysis.generic)
+
+            #expect(analysis.cases.map { $0.isDirectReference(to: parameter) } == [true, false, false, false])
+            #expect(analysis.cases.map { $0.references(parameter) } == [true, true, true, true])
+        }
+
+        @Test
+        func `a case's payload is Void, its one type, or a tuple labelled by first name, else second name`() throws {
+            let analysis = try Self.analysis(
+                "enum Choice { case none; case one(Int); case several(Int, code: Int, _ note: String) }"
+            )
+
+            #expect(
+                analysis.cases.map(\.payload.trimmedDescription) == [
+                    "Void", "Int", "(Int, code: Int, note: String)",
+                ]
+            )
+        }
+    }
+#endif

@@ -76,6 +76,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Eliminator Macro"),
                 .target(name: "Eliminator Macro Plugin"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
                 .product(name: "Compiler Test Support", package: "compiler"),
