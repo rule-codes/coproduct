@@ -49,7 +49,7 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "Coproduct Macro Tests",
+            name: "Coproduct Syntax Tests",
             dependencies: [
                 .target(name: "Coproduct Syntax"),
                 .product(name: "SwiftParser", package: "swift-syntax"),

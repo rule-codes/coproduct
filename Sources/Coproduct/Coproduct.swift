@@ -80,6 +80,54 @@
 #endif
 
 #if hasFeature(VariadicEnum)
+    extension Coproduct where repeat each Element: ~Copyable {
+
+        @inlinable
+        public static func flatMap<each NewElement: ~Copyable, E: Swift::Error>(
+            _ coproduct: consuming Coproduct,
+            _ transforms:
+                repeat (consuming each Element) throws(E) -> Coproduct<repeat each NewElement>
+        ) throws(E) -> Coproduct<repeat each NewElement> {
+            switch consume coproduct {
+            case .at(let value):
+
+                try (each transforms)(consume value)
+            }
+        }
+    }
+#endif
+
+#if hasFeature(VariadicEnum)
+    extension Coproduct where repeat each Element == FirstElement, FirstElement: ~Copyable {
+
+        @inlinable
+        public static func flatMap<each NewElement: ~Copyable, E: Swift::Error>(
+            _ coproduct: consuming Coproduct,
+            _ transform:
+                (consuming FirstElement) throws(E) -> Coproduct<repeat each NewElement>
+        ) throws(E) -> Coproduct<repeat each NewElement> {
+            switch consume coproduct {
+            case .at(let value):
+                try transform(consume value)
+            }
+        }
+    }
+#endif
+
+#if hasFeature(VariadicEnum)
+    extension Coproduct where repeat each Element: ~Copyable {
+
+        @inlinable
+        public consuming func flatMap<each NewElement: ~Copyable, E: Swift::Error>(
+            _ transforms:
+                repeat (consuming each Element) throws(E) -> Coproduct<repeat each NewElement>
+        ) throws(E) -> Coproduct<repeat each NewElement> {
+            try Self.flatMap(self, repeat each transforms)
+        }
+    }
+#endif
+
+#if hasFeature(VariadicEnum)
     extension Coproduct: Swift::BitwiseCopyable
     where repeat each Element: Swift::BitwiseCopyable {}
 #endif
@@ -124,6 +172,20 @@
             switch (lhs, rhs) {
             case (.at(let l), .at(let r)):
                 l == r
+            }
+        }
+    }
+#endif
+
+#if hasFeature(VariadicEnum)
+    extension Coproduct: Swift::Hashable
+    where repeat each Element: Swift::Hashable & ~Copyable {
+
+        @inlinable
+        public borrowing func hash(into hasher: inout Hasher) {
+            switch self {
+            case .at(let value):
+                value.hash(into: &hasher)
             }
         }
     }
