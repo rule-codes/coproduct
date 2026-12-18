@@ -44,7 +44,7 @@ let package = Package(
         .target(
             name: "Coproduct Syntax",
             dependencies: [
-                .product(name: "Algebra Shape Macro Support", package: "algebra"),
+                .product(name: "Algebra Shape Syntax", package: "algebra"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
             ]
         ),
@@ -59,7 +59,7 @@ let package = Package(
         .macro(
             name: "Eliminator Macro Plugin",
             dependencies: [
-                .product(name: "Algebra Shape Macro Support", package: "algebra"),
+                .product(name: "Algebra Shape Syntax", package: "algebra"),
                 .target(name: "Coproduct Syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
