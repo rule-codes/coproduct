@@ -44,8 +44,8 @@ let package = Package(
         .target(
             name: "Coproduct Syntax",
             dependencies: [
-                .product(name: "Algebra Shape Syntax", package: "algebra"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .testTarget(
@@ -59,12 +59,12 @@ let package = Package(
         .macro(
             name: "Eliminator Macro Plugin",
             dependencies: [
-                .product(name: "Algebra Shape Syntax", package: "algebra"),
+                .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Syntax"])),
                 .target(name: "Coproduct Syntax"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .target(
