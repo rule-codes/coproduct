@@ -19,7 +19,7 @@
     private enum Choice110 { case value(Int) }
     @Eliminator(consuming: true, asynchronous: true, throwing: true)
     private enum Choice111 { case value(Int) }
-    @Test func `elimination separates all ownership and effect axes`() async throws {
+    @Test(.timeLimit(.minutes(1))) func `elimination separates all ownership and effect axes`() async throws {
         let e000 = Choice000.Eliminator<Int>(value: { $0 + 1 })
         #expect(e000(.value(3)) == 4)
         let e001 = Choice001.Eliminator<Int>(value: { $0 + 1 })

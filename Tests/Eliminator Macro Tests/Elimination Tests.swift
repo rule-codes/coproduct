@@ -86,7 +86,7 @@
         #expect(eliminator(.none) == 0)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the result may be noncopyable with every option`() async throws {
         let eliminator = Every.Eliminator<Outcome>(value: { _ in Outcome() })
         let outcome = try await eliminator(.value(1))

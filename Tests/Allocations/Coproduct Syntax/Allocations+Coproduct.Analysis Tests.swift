@@ -73,7 +73,7 @@
 
         static let coproductValues = ["first", "second"]
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Coproduct.Analysis.Case.Condition.init(_:holds:)`() {
             let expression = ExprSyntax(DeclReferenceExprSyntax(baseName: .identifier("DEBUG")))
             Self.record("Coproduct.Analysis.Case.Condition.init(_:holds:)", expected: 0) {
