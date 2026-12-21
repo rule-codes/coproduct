@@ -4,6 +4,15 @@ Use this package when a value is one of several alternatives and you need to tak
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/coproduct", branch: "main")`
+- `.product(name: "Coproduct", package: "coproduct")`
+- `.product(name: "Coproduct Syntax", package: "coproduct")`
+- `.product(name: "Coproduct Eliminator", package: "coproduct")`
+
 ## Products
 
 - `Coproduct` (library)
