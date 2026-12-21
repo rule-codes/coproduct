@@ -1,4 +1,4 @@
-import Eliminator_Macro
+import Coproduct_Eliminator
 
 @Eliminator
 enum Choice {

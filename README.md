@@ -31,6 +31,6 @@ Class: atom.
 - `Coproduct.Analysis.Case` (struct)
 - `Coproduct.Analysis.Case.Condition` (struct)
 
-### Eliminator_Macro
+### Coproduct_Eliminator
 
 - `Eliminator(consuming:asynchronous:throwing:)` (macro)

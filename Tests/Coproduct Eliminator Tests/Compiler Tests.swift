@@ -7,7 +7,7 @@
     private struct `Compiler Tests` {
         @Test
         func `eliminator construction requires every case`() throws {
-            let products = try Compiler.Products(holding: "Eliminator Macro", above: Bundle.module)
+            let products = try Compiler.Products(holding: "Coproduct Eliminator", above: Bundle.module)
             let fixture = try #require(Bundle.module.resourceURL)
                 .appendingPathComponent("Fixtures")
                 .appendingPathComponent("Incomplete Eliminator.swift")

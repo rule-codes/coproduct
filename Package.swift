@@ -15,7 +15,7 @@ let package = Package(
     products: [
         .library(name: "Coproduct", targets: ["Coproduct"]),
         .library(name: "Coproduct Syntax", targets: ["Coproduct Syntax"]),
-        .library(name: "Coproduct Eliminator", targets: ["Eliminator Macro"]),
+        .library(name: "Coproduct Eliminator", targets: ["Coproduct Eliminator"]),
     ],
     traits: [
         .trait(
@@ -68,13 +68,13 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Eliminator Macro",
+            name: "Coproduct Eliminator",
             dependencies: [.target(name: "Eliminator Macro Plugin")]
         ),
         .testTarget(
-            name: "Eliminator Macro Tests",
+            name: "Coproduct Eliminator Tests",
             dependencies: [
-                .target(name: "Eliminator Macro"),
+                .target(name: "Coproduct Eliminator"),
                 .target(name: "Eliminator Macro Plugin"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),

@@ -1,5 +1,5 @@
 #if Syntax
-    import Eliminator_Macro
+    import Coproduct_Eliminator
     import Testing
 
     private enum Failure: Swift.Error { case selected }
