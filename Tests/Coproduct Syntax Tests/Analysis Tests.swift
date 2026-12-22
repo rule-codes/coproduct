@@ -121,5 +121,50 @@
                 ]
             )
         }
+
+        @Test
+        func `values are written as the arguments of a case and as its payload`() throws {
+            let cases = try Self.analysis(
+                "enum Choice { case none; case one(code: Int); case several(Int, code: Int, _ note: String) }"
+            ).cases
+
+            #expect(cases[0].arguments([]).isEmpty)
+            #expect(cases[1].arguments(["a"]) == "code: a")
+            #expect(cases[2].arguments(["a", "b", "c"]) == "a, code: b, c")
+            #expect(cases[0].expression([]) == "()")
+            #expect(cases[1].expression(["a"]) == "a")
+            #expect(cases[2].expression(["a", "b", "c"]) == "(a, code: b, note: c)")
+        }
+
+        @Test
+        func `an enum has a single case only when it has one and no condition stands over it`() throws {
+            #expect(try Self.analysis("enum Choice { case one(Int) }").isSingleCase)
+            #expect(try !Self.analysis("enum Choice { case one, two }").isSingleCase)
+            #expect(try !Self.analysis("enum Choice {\n#if DEBUG\ncase one\n#endif\n}").isSingleCase)
+        }
+
+        @Test
+        func `only a written ~Copyable suppresses Copyable`() throws {
+            #expect(try Self.analysis("enum Choice: ~Copyable { case one }").isCopyableSuppressed)
+            #expect(try Self.analysis("enum Choice: Hashable, ~Copyable { case one }").isCopyableSuppressed)
+            #expect(try !Self.analysis("enum Choice: ~Escapable { case one }").isCopyableSuppressed)
+            #expect(try !Self.analysis("enum Choice: Hashable { case one }").isCopyableSuppressed)
+        }
+
+        @Test
+        func `an analysis of given cases keeps them, without a declaration`() throws {
+            let given = try Self.analysis("enum Choice<Value> { case one(Value), two }")
+            let analysis = Coproduct.Analysis(
+                whole: given.whole,
+                access: nil,
+                cases: given.cases.map(\.element),
+                generic: given.generic
+            )
+            #expect(analysis.declaration == nil)
+            #expect(analysis.whole.trimmedDescription == "Choice")
+            #expect(analysis.cases.map(\.name.text) == ["one", "two"])
+            #expect(analysis.cases.allSatisfy { $0.conditions.isEmpty })
+            #expect(!analysis.isCopyableSuppressed)
+        }
     }
 #endif
