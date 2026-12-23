@@ -3,7 +3,7 @@
     public import Algebra_Shape_Syntax
 
     extension Coproduct {
-        public struct Analysis {
+        public struct Analysis: Sendable {
             public let declaration: EnumDeclSyntax?
             public let whole: TypeSyntax
             public let access: DeclModifierSyntax?

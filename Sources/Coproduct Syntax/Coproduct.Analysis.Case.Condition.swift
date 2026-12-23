@@ -2,7 +2,7 @@
     public import SwiftSyntax
 
     extension Coproduct.Analysis.Case {
-        public struct Condition {
+        public struct Condition: Sendable {
             public let expression: ExprSyntax
             public let holds: Bool
 

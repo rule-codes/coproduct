@@ -3,7 +3,7 @@
     import Algebra_Shape_Syntax
 
     extension Coproduct.Analysis {
-        public struct Case {
+        public struct Case: Sendable {
             public let element: EnumCaseElementSyntax
             public let name: TokenSyntax
             public let parameters: [EnumCaseParameterSyntax]
