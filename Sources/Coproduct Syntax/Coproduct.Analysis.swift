@@ -15,7 +15,7 @@
                 self.init(
                     declaration: declaration,
                     whole: TypeSyntax(IdentifierTypeSyntax(name: declaration.name)),
-                    access: Self.access(of: declaration),
+                    access: Algebra.Shape.Syntax.Access.modifier(of: declaration),
                     cases: Self.cases(in: declaration.memberBlock.members, under: []),
                     generic: Self.unconstrainedParameter(of: declaration),
                     isCopyableSuppressed: Self.suppressesCopyable(declaration)
@@ -124,24 +124,6 @@
                 parameter.inheritedType == nil
             else { return nil }
             return parameter.name
-        }
-
-        private static func access(
-            of declaration: EnumDeclSyntax
-        ) -> DeclModifierSyntax? {
-            for modifier in declaration.modifiers {
-                switch modifier.name.tokenKind {
-                case .keyword(.public), .keyword(.package), .keyword(.fileprivate):
-                    return modifier
-
-                case .keyword(.private):
-                    return DeclModifierSyntax(name: .keyword(.fileprivate))
-
-                default:
-                    continue
-                }
-            }
-            return nil
         }
     }
 #endif
