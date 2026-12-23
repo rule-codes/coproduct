@@ -1,4 +1,5 @@
 #if Syntax
+    import Foundation
     import SwiftParser
     import SwiftSyntax
     import SwiftSyntaxMacroExpansion
@@ -12,12 +13,17 @@
         private static func expansion(
             _ source: String,
             consuming: Bool = false,
-            asynchronous: Bool = false
+            asynchronous: Bool = false,
+            lexicalContext: [Syntax] = []
         ) throws -> [String] {
             let parsed = Parser.parse(source: source)
             let declaration = try #require(parsed.statements.first?.item.as(EnumDeclSyntax.self))
-            return Eliminator.Derivation.expansion(of: declaration, consuming: consuming, asynchronous: asynchronous)
-                .map(\.trimmedDescription)
+            return Eliminator.Derivation.expansion(
+                of: declaration,
+                lexicalContext: lexicalContext,
+                consuming: consuming,
+                asynchronous: asynchronous
+            ).map(\.trimmedDescription)
         }
 
         @Test
@@ -37,15 +43,65 @@
         @Test
         func `the eliminator takes the enum's access, and a private enum yields fileprivate`() throws {
             let prefixes = try ["public ", "package ", "fileprivate ", "private ", "internal ", ""].map { access in
-                try Self.expansion("\(access)enum Choice { case a }")[0].prefix(while: { $0 != "<" })
+                Set(
+                    try Self.expansion("\(access)enum Choice { case a }")[0].split(separator: "\n")
+                        .filter { $0.contains("struct Eliminator<") }
+                        .map { $0.prefix(while: { $0 != "<" }).drop(while: \.isWhitespace) }
+                )
             }
 
             #expect(
                 prefixes == [
-                    "public struct Eliminator", "package struct Eliminator", "fileprivate struct Eliminator",
-                    "fileprivate struct Eliminator", "struct Eliminator", "struct Eliminator",
+                    ["public struct Eliminator"], ["package struct Eliminator"], ["fileprivate struct Eliminator"],
+                    ["fileprivate struct Eliminator"], ["struct Eliminator"], ["struct Eliminator"],
                 ]
             )
+        }
+
+        @Test
+        func `a client without Lifetimes gets an eliminator whose result escapes`() throws {
+            let expansion = try Self.expansion("enum Choice { case a(Int) }")[0]
+            let branches = expansion.components(separatedBy: "#else")
+
+            #expect(expansion.hasPrefix("#if hasFeature(Lifetimes)"))
+            try #require(branches.count == 2)
+            #expect(!branches[1].contains("~Escapable"))
+            #expect(!branches[1].contains("@_lifetime"))
+        }
+
+        @Test
+        func `an enum in an extension takes the access of the extension`() throws {
+            let extended = Parser.parse(source: "public extension Int {}")
+            let context = [Syntax(try #require(extended.statements.first?.item.as(ExtensionDeclSyntax.self)))]
+            let inherited = try Self.expansion("enum Choice { case a }", lexicalContext: context)[0]
+            let written = try Self.expansion("internal enum Choice { case a }", lexicalContext: context)[0]
+
+            #expect(inherited.contains("public struct Eliminator<"))
+            #expect(inherited.contains("public init("))
+            #expect(!written.contains("public"))
+        }
+
+        @Test(arguments: [
+            "enum Eliminator { case a }", "enum Choice { case a(Eliminator) }",
+            "enum Choice<Eliminator> { case a(Eliminator) }",
+        ])
+        func `a type that the generated name would hide is refused with the reason`(_ source: String) throws {
+            let expansion = try Self.expansion(source)
+
+            #expect(expansion[0].hasPrefix("#error("))
+            #expect(expansion[0].contains("named `Eliminator`"))
+        }
+
+        @Test(arguments: [
+            "enum Choice { case a(\nInt // the count\n) }",
+            "enum Choice // the states\n{ case a(Int) }",
+            "enum Choice { case a(x: Int, // first\ny: Int /* second */\n) }",
+        ])
+        func `a comment in a payload or before the brace stays out of the expansion`(_ source: String) throws {
+            let expansion = try Self.expansion(source)[0]
+
+            #expect(!expansion.contains("//"))
+            #expect(!expansion.contains("/*"))
         }
 
         @Test

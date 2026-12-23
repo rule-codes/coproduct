@@ -16,10 +16,10 @@
             ) {
                 self.element = element
                 self.conditions = conditions
-                name = element.name
+                name = element.name.trimmed
                 parameters =
                     element.parameterClause.map {
-                        Array($0.parameters)
+                        $0.parameters.map { $0.with(\.type, $0.type.trimmed) }
                     } ?? []
                 payload = Self.payload(of: parameters)
             }
@@ -62,7 +62,11 @@
             of parameter: EnumCaseParameterSyntax
         ) -> TokenSyntax? {
             let first = parameter.firstName
-            return first?.tokenKind == .wildcard ? nil : first
+            return first?.tokenKind == .wildcard ? nil : first.map(label)
+        }
+
+        private static func label(_ name: TokenSyntax) -> TokenSyntax {
+            .identifier(Algebra.Shape.Syntax.Member.unescaped(name.text))
         }
 
         public func bindings(_ stem: String = "value") -> [String] {
@@ -127,10 +131,10 @@
             of parameter: EnumCaseParameterSyntax
         ) -> TokenSyntax? {
             if let first = parameter.firstName, first.tokenKind != .wildcard {
-                return first
+                return label(first)
             }
             if let second = parameter.secondName, second.tokenKind != .wildcard {
-                return second
+                return label(second)
             }
             return nil
         }

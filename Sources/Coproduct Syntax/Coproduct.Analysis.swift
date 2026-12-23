@@ -11,11 +11,11 @@
             public let generic: TokenSyntax?
             public let isCopyableSuppressed: Bool
 
-            public init(_ declaration: EnumDeclSyntax) {
+            public init(_ declaration: EnumDeclSyntax, lexicalContext: [Syntax] = []) {
                 self.init(
                     declaration: declaration,
-                    whole: TypeSyntax(IdentifierTypeSyntax(name: declaration.name)),
-                    access: Algebra.Shape.Syntax.Access.modifier(of: declaration),
+                    whole: TypeSyntax(IdentifierTypeSyntax(name: declaration.name.trimmed)),
+                    access: Algebra.Shape.Syntax.Access.modifier(of: declaration, lexicalContext: lexicalContext),
                     cases: Self.cases(in: declaration.memberBlock.members, under: []),
                     generic: Self.unconstrainedParameter(of: declaration),
                     isCopyableSuppressed: Self.suppressesCopyable(declaration)
@@ -99,15 +99,16 @@
         private static func suppressesCopyable(
             _ declaration: EnumDeclSyntax
         ) -> Bool {
-            declaration.inheritanceClause?.inheritedTypes.contains { inherited in
-                guard
-                    let suppressed = inherited.type.as(SuppressedTypeSyntax.self),
-                    let identifier = suppressed.type.as(IdentifierTypeSyntax.self)
-                else { return false }
-                return identifier.moduleSelector == nil
-                    && identifier.genericArgumentClause == nil
-                    && identifier.name.text == "Copyable"
-            } ?? false
+            declaration.inheritanceClause?.inheritedTypes.contains { suppressesCopyable($0.type) } ?? false
+        }
+
+        private static func suppressesCopyable(_ type: TypeSyntax) -> Bool {
+            if let composition = type.as(CompositionTypeSyntax.self) {
+                return composition.elements.contains { suppressesCopyable($0.type) }
+            }
+            guard let suppressed = type.as(SuppressedTypeSyntax.self) else { return false }
+            let spelling = suppressed.type.trimmedDescription
+            return spelling == "Copyable" || spelling == "Swift.Copyable" || spelling == "Swift::Copyable"
         }
 
         private static func unconstrainedParameter(
@@ -123,7 +124,7 @@
                 parameter.colon == nil,
                 parameter.inheritedType == nil
             else { return nil }
-            return parameter.name
+            return parameter.name.trimmed
         }
     }
 #endif

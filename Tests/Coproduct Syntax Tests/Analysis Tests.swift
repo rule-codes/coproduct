@@ -147,6 +147,8 @@
         func `only a written ~Copyable suppresses Copyable`() throws {
             #expect(try Self.analysis("enum Choice: ~Copyable { case one }").isCopyableSuppressed)
             #expect(try Self.analysis("enum Choice: Hashable, ~Copyable { case one }").isCopyableSuppressed)
+            #expect(try Self.analysis("enum Choice: ~Copyable & ~Escapable { case one }").isCopyableSuppressed)
+            #expect(try Self.analysis("enum Choice: ~Swift.Copyable { case one }").isCopyableSuppressed)
             #expect(try !Self.analysis("enum Choice: ~Escapable { case one }").isCopyableSuppressed)
             #expect(try !Self.analysis("enum Choice: Hashable { case one }").isCopyableSuppressed)
         }

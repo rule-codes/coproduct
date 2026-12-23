@@ -9,7 +9,7 @@
             of node: AttributeSyntax,
             providingMembersOf declaration: some DeclGroupSyntax,
             conformingTo _: [TypeSyntax],
-            in _: some MacroExpansionContext
+            in context: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(EnumDeclSyntax.self) else {
                 throw MacroExpansionErrorMessage("@Eliminator applies to an enum declaration only.")
@@ -27,6 +27,7 @@
             }
             return Eliminator.Derivation.expansion(
                 of: declaration,
+                lexicalContext: context.lexicalContext,
                 consuming: try enabled("consuming"),
                 asynchronous: try enabled("asynchronous"),
                 throwing: try enabled("throwing")

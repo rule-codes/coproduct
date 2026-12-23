@@ -82,8 +82,7 @@ let package = Package(
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
                 .product(name: "Compiler Test Support", package: "compiler"),
             ],
-            resources: [.copy("Fixtures")],
-            swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
+            resources: [.copy("Fixtures")]
         ),
     ],
     swiftLanguageModes: [.v6]

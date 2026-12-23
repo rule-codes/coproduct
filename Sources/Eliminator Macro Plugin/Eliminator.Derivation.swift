@@ -11,12 +11,13 @@
     extension Eliminator.Derivation {
         static func expansion(
             of declaration: EnumDeclSyntax,
+            lexicalContext: [Syntax] = [],
             consuming: Bool = false,
             asynchronous: Bool = false,
             throwing: Bool = false
         ) -> [DeclSyntax] {
             expansion(
-                Coproduct.Analysis(declaration),
+                Coproduct.Analysis(declaration, lexicalContext: lexicalContext),
                 consuming: consuming,
                 asynchronous: asynchronous,
                 throwing: throwing
@@ -60,6 +61,17 @@
                 guard case .product(let arrows) = alternatives.eliminator(returning: result) else {
                     throw Algebra.Shape.Failure("elimination must produce a product of handlers")
                 }
+                let whole = analysis.whole.trimmedDescription
+                let shadowed = ([analysis.whole] + analysis.cases.map(\.payload)).contains { type in
+                    !Algebra.Shape.Syntax.Expression.references(in: type, parameters: ["Eliminator"]).isEmpty
+                }
+                guard !shadowed else {
+                    throw Algebra.Shape.Failure(
+                        "@Eliminator cannot derive for an enum that is named `Eliminator` or carries a type of that name, which the generated type takes"
+                    )
+                }
+                let carrier =
+                    analysis.declaration.map { Algebra.Shape.Syntax.Member.unused("Result", in: $0) } ?? "Result"
                 let convention = consuming ? "consuming" : "borrowing"
                 let effects = (asynchronous ? " async" : "") + (throwing ? " throws" : "")
                 let prefix = (throwing ? "try " : "") + (asynchronous ? "await " : "")
@@ -71,7 +83,7 @@
                         },
                         uniquingKeysWith: { first, _ in first }
                     ),
-                    variables: [.init("Result"): TypeSyntax(stringLiteral: "Result")]
+                    variables: [.init("Result"): TypeSyntax(stringLiteral: carrier)]
                 )
                 var fields: [Algebra.Shape.Syntax.Record.Field] = []
                 for (index, arrow) in arrows.enumerated() {
@@ -80,8 +92,15 @@
                     }
                     let item = analysis.cases[index]
                     let output = try interpreter.type(codomain).trimmedDescription
-                    let input =
-                        item.parameters.isEmpty ? "" : "\(convention) \(try interpreter.type(domain))"
+                    let inputs: [TypeSyntax] =
+                        item.parameters.isEmpty
+                        ? []
+                        : separates(item, of: analysis)
+                            ? item.parameters.map(\.type) : [try interpreter.type(domain)]
+                    let input = inputs.map {
+                        let spelled = Algebra.Shape.Syntax.Expression.constant($0).spelling(replacing: ["Self": whole])
+                        return "\(convention) \(spelled)"
+                    }.joined(separator: ", ")
                     let type = "(\(input))\(effects) -> \(output)"
                     fields.append(
                         .init(
@@ -97,29 +116,58 @@
                 let initializer = try record.initializer(access: access)
                 let branches = record.fields.enumerated().map { index, field in
                     let item = analysis.cases[index]
+                    let bindings = item.bindings("payload")
                     let argument =
-                        item.parameters.isEmpty ? "" : item.expression(item.bindings("payload"))
+                        item.parameters.isEmpty
+                        ? ""
+                        : separates(item, of: analysis)
+                            ? bindings.joined(separator: ", ") : item.expression(bindings)
                     return
                         "case \(item.pattern("payload")): return \(prefix)self.\(field.name)(\(argument))"
                 }.joined(separator: "\n")
 
-                return [
+                let subject =
+                    analysis.cases.isEmpty
+                    ? ""
+                    : "switch \(consuming ? "consume " : analysis.isCopyableSuppressed ? "" : "copy ")value {\n\(branches)\n}"
+                func eliminator(nonescapable: Bool) -> String {
                     """
-                    \(raw: access)struct Eliminator<Result: ~Copyable\(raw: asynchronous || consuming ? "" : " & ~Escapable")> {
-                        \(raw: stored)
+                    \(access)struct Eliminator<\(carrier): ~Copyable\(nonescapable ? " & ~Escapable" : "")> {
+                        \(stored)
 
-                        \(raw: initializer)
+                        \(initializer)
 
-                        \(raw: asynchronous || consuming ? "" : "@_lifetime(borrow self, borrow value)")
-                        \(raw: access)func callAsFunction(_ value: \(raw: convention) \(analysis.whole))\(raw: effects) -> Result {
-                            \(raw: analysis.cases.isEmpty ? "" : "switch \(consuming ? "consume " : analysis.isCopyableSuppressed ? "" : "copy ")value {\n\(branches)\n}")
+                        \(nonescapable ? "@_lifetime(borrow self, borrow value)" : "")
+                        \(access)func callAsFunction(_ value: \(convention) \(whole))\(effects) -> \(carrier) {
+                            \(subject)
                         }
                     }
                     """
+                }
+                guard !asynchronous && !consuming else {
+                    return [DeclSyntax(stringLiteral: eliminator(nonescapable: false))]
+                }
+                return [
+                    DeclSyntax(
+                        stringLiteral: """
+                            #if hasFeature(Lifetimes)
+                            \(eliminator(nonescapable: true))
+                            #else
+                            \(eliminator(nonescapable: false))
+                            #endif
+                            """
+                    )
                 ]
             } catch {
                 throw Algebra.Shape.Failure(String(describing: error))
             }
+        }
+
+        private static func separates(
+            _ item: Coproduct.Analysis.Case,
+            of analysis: Coproduct.Analysis
+        ) -> Bool {
+            analysis.isCopyableSuppressed && item.parameters.count > 1
         }
     }
 #endif
