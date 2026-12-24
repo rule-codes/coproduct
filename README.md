@@ -1,6 +1,6 @@
 # coproduct
 
-Use this package when a value is one of several alternatives and you need to take it apart exhaustively: enable the trait Syntax, add the product Coproduct Eliminator, and attach @Eliminator to your own enum to get a nested Eliminator struct, generic over Result, that holds one handler per case and applies the matching one.
+Use this package when a value is one of several alternatives and you need to take it apart exhaustively: with the trait Syntax, @Eliminator of Coproduct Eliminator gives your enum one handler per case. The product Coproduct is empty on released compilers: it needs variadic enums.
 
 Class: atom.
 
@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/coproduct", branch: "main")`
 - `.product(name: "Coproduct", package: "coproduct")`
-- `.product(name: "Coproduct Syntax", package: "coproduct")`
+- `.product(name: "Coproduct Syntax", package: "coproduct")`, which needs `traits: ["Syntax"]` on the `.package` line
 - `.product(name: "Coproduct Eliminator", package: "coproduct")`
 
 ## Products
@@ -33,13 +33,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Interface
 
+### Coproduct_Eliminator
+
+- `Eliminator(consuming:asynchronous:throwing:)` (macro)
+
 ### Coproduct_Syntax
 
 - `Coproduct` (enum)
 - `Coproduct.Analysis` (struct)
 - `Coproduct.Analysis.Case` (struct)
 - `Coproduct.Analysis.Case.Condition` (struct)
-
-### Coproduct_Eliminator
-
-- `Eliminator(consuming:asynchronous:throwing:)` (macro)
