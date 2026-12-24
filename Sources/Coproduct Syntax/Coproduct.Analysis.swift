@@ -14,7 +14,7 @@
             public init(_ declaration: EnumDeclSyntax, lexicalContext: [Syntax] = []) {
                 self.init(
                     declaration: declaration,
-                    whole: TypeSyntax(IdentifierTypeSyntax(name: declaration.name.trimmed)),
+                    whole: TypeSyntax(IdentifierTypeSyntax(name: declaration.name.withoutTrivia)),
                     access: Algebra.Shape.Syntax.Access.modifier(of: declaration, lexicalContext: lexicalContext),
                     cases: Self.cases(in: declaration.memberBlock.members, under: []),
                     generic: Self.unconstrainedParameter(of: declaration),
@@ -124,7 +124,7 @@
                 parameter.colon == nil,
                 parameter.inheritedType == nil
             else { return nil }
-            return parameter.name.trimmed
+            return parameter.name.withoutTrivia
         }
     }
 #endif

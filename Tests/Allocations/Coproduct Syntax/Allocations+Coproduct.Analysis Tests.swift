@@ -89,8 +89,8 @@
         }
 
         @Test
-        func `Coproduct.Analysis.init(_:)`() {
-            Self.record("Coproduct.Analysis.init(_:)", expected: 14) {
+        func `Coproduct.Analysis.init(_:lexicalContext:)`() {
+            Self.record("Coproduct.Analysis.init(_:lexicalContext:)", expected: 14) {
                 Benchmark.consume(Coproduct.Analysis(Self.coproductDeclaration))
             }
         }

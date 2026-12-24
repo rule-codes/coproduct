@@ -16,10 +16,13 @@
             ) {
                 self.element = element
                 self.conditions = conditions
-                name = element.name.trimmed
+                name = element.name.withoutTrivia
                 parameters =
                     element.parameterClause.map {
-                        $0.parameters.map { $0.with(\.type, $0.type.trimmed) }
+                        $0.parameters.map { parameter in
+                            parameter.type.hasTrivia
+                                ? parameter.with(\.type, parameter.type.trimmed) : parameter
+                        }
                     } ?? []
                 payload = Self.payload(of: parameters)
             }
@@ -66,7 +69,8 @@
         }
 
         private static func label(_ name: TokenSyntax) -> TokenSyntax {
-            .identifier(Algebra.Shape.Syntax.Member.unescaped(name.text))
+            let text = Algebra.Shape.Syntax.Member.unescaped(name.text)
+            return name.hasTrivia || text != name.text ? .identifier(text) : name
         }
 
         public func bindings(_ stem: String = "value") -> [String] {
