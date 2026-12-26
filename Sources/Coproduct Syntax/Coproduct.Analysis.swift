@@ -127,4 +127,7 @@
             return parameter.name.withoutTrivia
         }
     }
+
+    extension Coproduct.Analysis: Swift.Equatable {}
+    extension Coproduct.Analysis: Swift.Hashable {}
 #endif

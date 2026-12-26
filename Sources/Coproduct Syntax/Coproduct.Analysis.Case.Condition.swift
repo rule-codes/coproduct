@@ -12,4 +12,7 @@
             }
         }
     }
+
+    extension Coproduct.Analysis.Case.Condition: Swift.Equatable {}
+    extension Coproduct.Analysis.Case.Condition: Swift.Hashable {}
 #endif

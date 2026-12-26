@@ -143,4 +143,7 @@
             return nil
         }
     }
+
+    extension Coproduct.Analysis.Case: Swift.Equatable {}
+    extension Coproduct.Analysis.Case: Swift.Hashable {}
 #endif
