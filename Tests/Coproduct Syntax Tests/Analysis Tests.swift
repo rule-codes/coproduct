@@ -137,6 +137,78 @@
         }
 
         @Test
+        func `a case is matched by a pattern that binds each of its values by the stem and its place`() throws {
+            let cases = try Self.analysis("enum Choice { case none; case several(Int, code: Int) }").cases
+
+            #expect(cases[0].bindings().isEmpty)
+            #expect(cases[0].pattern() == ".none")
+            #expect(cases[1].bindings("payload") == ["payload0", "payload1"])
+            #expect(cases[1].pattern("payload") == "let .several(payload0, payload1)")
+        }
+
+        @Test
+        func `a label is written without backticks where a label needs none`() throws {
+            let item = try Self.analysis("enum Choice { case labels(`let`: Int, `self`: Int, code: Int) }").cases[0]
+
+            #expect(item.arguments(["a", "b", "c"]) == "let: a, `self`: b, code: c")
+            #expect(item.expression(["a", "b", "c"]) == "(let: a, `self`: b, code: c)")
+        }
+
+        @Test
+        func `names and payloads carry no space or comment of the source, before or after them`() throws {
+            let analysis = try Self.analysis(
+                "enum Choice /* states */ { case\none /* first */ (\nInt), two(Int /* count */) }"
+            )
+
+            #expect(analysis.whole.description == "Choice")
+            #expect(analysis.cases.map(\.name.description) == ["one", "two"])
+            #expect(analysis.cases.map(\.payload.description) == ["Int", "Int"])
+        }
+
+        @Test
+        func `members that are no case, and conditional blocks without one, add no case`() throws {
+            let analysis = try Self.analysis(
+                """
+                enum Choice {
+                    case one
+                    static let count = 1
+                    func act() {}
+                    #if DEBUG
+                    #else
+                    var isOther: Bool { false }
+                    #endif
+                }
+                """
+            )
+
+            #expect(analysis.cases.map(\.name.text) == ["one"])
+            #expect(analysis.isSingleCase)
+        }
+
+        @Test
+        func `a conditional block built without members adds no case`() throws {
+            let declaration = EnumDeclSyntax(
+                name: .identifier("Choice"),
+                memberBlock: MemberBlockSyntax(
+                    members: [
+                        MemberBlockItemSyntax(
+                            decl: IfConfigDeclSyntax(
+                                clauses: [
+                                    IfConfigClauseSyntax(
+                                        poundKeyword: .poundIfToken(),
+                                        condition: ExprSyntax(DeclReferenceExprSyntax(baseName: .identifier("DEBUG")))
+                                    )
+                                ]
+                            )
+                        )
+                    ]
+                )
+            )
+
+            #expect(Coproduct.Analysis(declaration).cases.isEmpty)
+        }
+
+        @Test
         func `an enum has a single case only when it has one and no condition stands over it`() throws {
             #expect(try Self.analysis("enum Choice { case one(Int) }").isSingleCase)
             #expect(try !Self.analysis("enum Choice { case one, two }").isSingleCase)

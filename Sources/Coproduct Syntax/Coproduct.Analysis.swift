@@ -1,6 +1,6 @@
 #if Syntax
     public import SwiftSyntax
-    public import Algebra_Shape_Syntax
+    import Algebra_Shape_Syntax
 
     extension Coproduct {
         public struct Analysis: Sendable {
@@ -78,20 +78,6 @@
                     }
                     guard case .decls(let nested) = clause.elements else { return [] }
                     return cases(in: nested, under: clauseConditions)
-                }
-            }
-        }
-
-        public var algebra: Algebra.Shape.Record {
-            get throws(Algebra.Shape.Failure) {
-                do {
-                    return try Algebra.Shape.Record(
-                        cases.map {
-                            .init($0.name.text, Algebra.Shape.Syntax.Expression($0.payload, parameters: []).algebra)
-                        }
-                    )
-                } catch {
-                    throw Algebra.Shape.Failure(String(describing: error))
                 }
             }
         }

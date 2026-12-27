@@ -1,6 +1,7 @@
 #if Syntax
     import SwiftSyntax
     import SwiftSyntaxMacros
+    import Algebra_Shape_Syntax
 
     struct Macro: MemberMacro {}
 
@@ -10,16 +11,16 @@
             providingMembersOf declaration: some DeclGroupSyntax,
             conformingTo _: [TypeSyntax],
             in context: some MacroExpansionContext
-        ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
+        ) throws(Algebra.Shape.Failure) -> [DeclSyntax] {
             guard let declaration = declaration.as(EnumDeclSyntax.self) else {
-                throw MacroExpansionErrorMessage("@Eliminator applies to an enum declaration only.")
+                throw Algebra.Shape.Failure("@Eliminator applies to an enum declaration only.")
             }
             let arguments = node.arguments?.as(LabeledExprListSyntax.self) ?? []
-            func enabled(_ label: String) throws(MacroExpansionErrorMessage) -> Bool {
+            func enabled(_ label: String) throws(Algebra.Shape.Failure) -> Bool {
                 guard let expression = arguments.first(where: { $0.label?.text == label })?.expression
                 else { return false }
                 guard let literal = expression.as(BooleanLiteralExprSyntax.self) else {
-                    throw MacroExpansionErrorMessage(
+                    throw Algebra.Shape.Failure(
                         "@Eliminator requires literal Boolean effect and ownership choices"
                     )
                 }

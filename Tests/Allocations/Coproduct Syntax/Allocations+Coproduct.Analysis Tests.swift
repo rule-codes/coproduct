@@ -119,14 +119,6 @@
         }
 
         @Test
-        func `Coproduct.Analysis.algebra`() {
-            let analysis = Self.coproductAnalysis
-            Self.record("Coproduct.Analysis.algebra", expected: 39) {
-                do { Benchmark.consume(try analysis.algebra) } catch {}
-            }
-        }
-
-        @Test
         func `Coproduct.Analysis.Case.isDirectReference(to:)`() {
             let value = Self.coproductCase
             Self.record("Coproduct.Analysis.Case.isDirectReference(to:)", expected: 0) {

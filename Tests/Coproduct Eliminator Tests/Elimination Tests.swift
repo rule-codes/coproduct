@@ -27,6 +27,11 @@
         case value(Int)
     }
 
+    @Eliminator
+    private enum Legacy {
+        case found(Int!)
+    }
+
     private struct Outcome: ~Copyable {}
 
     private func discard(_: consuming Outcome) {}
@@ -84,6 +89,14 @@
 
         #expect(eliminator(.token(Token(value: 7))) == 7)
         #expect(eliminator(.none) == 0)
+    }
+
+    @Test
+    func `an implicitly unwrapped payload reaches its handler as an optional`() {
+        let eliminator = Legacy.Eliminator<Int>(found: { $0 ?? 0 })
+
+        #expect(eliminator(.found(7)) == 7)
+        #expect(eliminator(.found(nil)) == 0)
     }
 
     @Test(.timeLimit(.minutes(1)))
