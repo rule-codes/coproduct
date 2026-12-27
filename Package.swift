@@ -52,8 +52,8 @@ let package = Package(
             name: "Coproduct Syntax Tests",
             dependencies: [
                 .target(name: "Coproduct Syntax"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .macro(
@@ -76,11 +76,11 @@ let package = Package(
             dependencies: [
                 .target(name: "Coproduct Eliminator"),
                 .target(name: "Eliminator Macro Plugin"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
-                .product(name: "Compiler Test Support", package: "compiler"),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "Compiler Test Support", package: "compiler", condition: .when(traits: ["Syntax"])),
             ],
             resources: [.copy("Fixtures")]
         ),
