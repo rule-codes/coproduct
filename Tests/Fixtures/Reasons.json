@@ -5,12 +5,5 @@
     "claim": "safe",
     "reason": "DeclSyntax(stringLiteral:) parses its string with a parser that recovers from every fault, so it takes every string; text that is no declaration gives a node that holds an error. The string handed over is source, which expansion sets just above to what derive returns, or to an #error line with the description of the failure.",
     "writer": 9990
-  },
-  {
-    "place": "Sources/Eliminator Macro Plugin/Eliminator.Derivation.swift derive call",
-    "digest": "4bcfe4457ad8bac0-00f332f35e04af6f",
-    "claim": "safe",
-    "reason": "The call in derive hands over access alone and names no selection of fields, so the initializer writes the record as it stands. The only place below that reads by index is behind such a selection, and it tests the index first.",
-    "writer": 9990
   }
 ]
