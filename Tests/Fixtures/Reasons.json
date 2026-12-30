@@ -1,9 +1,0 @@
-[
-  {
-    "place": "Sources/Eliminator Macro Plugin/Eliminator.Derivation.swift expansion unseen",
-    "digest": "21b5776d89b8e883-854de34fcfc846e9",
-    "claim": "safe",
-    "reason": "DeclSyntax(stringLiteral:) parses its string with a parser that recovers from every fault, so it takes every string; text that is no declaration gives a node that holds an error. The string handed over is source, which expansion sets just above to what derive returns, or to an #error line with the description of the failure.",
-    "writer": 9990
-  }
-]
