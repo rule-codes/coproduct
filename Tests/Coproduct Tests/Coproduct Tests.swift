@@ -16,7 +16,7 @@ extension `Coproduct Tests`.`Coproduct exposes its module namespace` {
 
     @Suite struct `No coproduct namespace integration cases are defined` {}
 
-    @Suite(.serialized) struct `No coproduct namespace performance cases are defined` {}
+    @Suite struct `No coproduct namespace performance cases are defined` {}
 }
 
 extension `Coproduct Tests`.`Coproduct exposes its module namespace`.`The Coproduct module imports successfully` {
