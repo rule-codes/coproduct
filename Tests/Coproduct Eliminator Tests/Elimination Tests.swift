@@ -1,5 +1,6 @@
 #if Syntax
     import Coproduct_Eliminator
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Eliminator
@@ -99,7 +100,7 @@
         #expect(eliminator(.found(nil)) == 0)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the result may be noncopyable with every option`() async throws {
         let eliminator = Every.Eliminator<Outcome>(value: { _ in Outcome() })
         let outcome = try await eliminator(.value(1))
